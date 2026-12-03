@@ -314,6 +314,38 @@ setInterval(() => {
   location.reload();
 }, 60000);
 </script>
+
+
+<script>
+let wakeLock = null;
+
+async function keepScreenAwake() {
+  try {
+    if ('wakeLock' in navigator) {
+      if (wakeLock !== null) return;
+
+      wakeLock = await navigator.wakeLock.request('screen');
+
+      wakeLock.addEventListener('release', () => {
+        wakeLock = null;
+      });
+    }
+  } catch (error) {
+    console.log('Wake Lock:', error);
+  }
+}
+
+// فعال‌سازی هنگام باز شدن سایت
+keepScreenAwake();
+
+// فعال‌سازی مجدد هنگام برگشت به سایت
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    keepScreenAwake();
+  }
+});
+</script>
+
     
 </body>
 </html>
